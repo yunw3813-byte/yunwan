@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>我的图文展示站</title>
+    <style>
+        /* ----- 全局重置与基本样式 ----- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f8f9fc;
+            padding: 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ----- 头部 ----- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* ----- 通用按钮 ----- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            color: #1e293b;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border: 1px solid #d1d9e6;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: scale(1.03);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+
+        /* ----- 卡片网格 ----- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin-top: 10px;
+        }
+
+        /* ----- 单张卡片 ----- */
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.3s;
+            border: 1px solid #edf2f7;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            background: #eef2f6;
+            display: block;
+        }
+
+        .card-body {
+            padding: 18px 20px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .card-text {
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            flex: 1;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        /* ----- 空状态 ----- */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 70px 20px;
+            color: #94a3b8;
+            background: #f1f5f9;
+            border-radius: 30px;
+            border: 2px dashed #cbd5e1;
+        }
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        /* ----- 模态框（弹窗） ----- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 100%;
+            padding: 32px 28px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            animation: fadeUp 0.25s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: scale(0.96) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal h2 {
+            margin-bottom: 24px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d1d9e6;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border 0.2s;
+            background: #fafcff;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #2563eb;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-group input[type="file"] {
+            padding: 10px 0;
+            border: none;
+            background: transparent;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        /* ----- 图片预览在弹窗中 ----- */
+        .image-preview {
+            margin-top: 8px;
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            display: none;
+            object-fit: contain;
+            background: #f8fafc;
+        }
+
+        /* ----- 响应式微调 ----- */
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.4rem; }
+            .btn { padding: 8px 16px; font-size: 0.9rem; }
+            .modal { padding: 24px 18px; }
+            .card-grid { gap: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 头部 -->
+    <header>
+        <h1>📸 我的图文集</h1>
+        <div class="header-actions">
+            <button class="btn btn-primary" id="openModalBtn">＋ 添加内容</button>
+            <button class="btn btn-outline" id="clearAllBtn" title="清除所有数据（不可恢复）">🗑 清空</button>
+        </div>
+    </header>
+
+    <!-- 卡片网格 -->
+    <div class="card-grid" id="cardGrid">
+        <!-- 动态由 JavaScript 渲染 -->
+    </div>
+
+</div>
+
+<!-- ===== 模态框（添加内容） ===== -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <h2>✏️ 添加新内容</h2>
+
+        <div class="form-group">
+            <label for="titleInput">标题</label>
+            <input type="text" id="titleInput" placeholder="输入标题..." maxlength="60">
+        </div>
+
+        <div class="form-group">
+            <label for="textInput">文字描述</label>
+            <textarea id="textInput" placeholder="写点什么…" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="imageInput">选择图片</label>
+            <input type="file" id="imageInput" accept="image/*">
+            <img id="imagePreview" class="image-preview" alt="图片预览">
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-outline" id="cancelModalBtn">取消</button>
+            <button class="btn btn-primary" id="saveCardBtn">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---- 数据管理 ----
+        const STORAGE_KEY = 'my_photo_text_cards';
+
+        // 从 localStorage 读取数据
+        function loadCards() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                try {
+                    return JSON.parse(data);
+                } catch (e) {
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        // 保存到 localStorage
+        function saveCards(cards) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+        }
+
+        // ---- 渲染卡片 ----
+        function renderCards() {
+            const grid = document.getElementById('cardGrid');
+            const cards = loadCards();
+
+            if (!cards || cards.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 3rem; margin-bottom: 10px;">📭</div>
+                        <p>还没有内容，点击「添加内容」上传你的图文吧</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 按 id 降序（最新的在前）
+            const sorted = [...cards].sort((a, b) => b.id - a.id);
+
+            let html = '';
+            sorted.forEach(card => {
+                // 图片占位处理
+                const imgSrc = card.imageData || ''; // base64 或者空
+                const title = escapeHtml(card.title || '无标题');
+                const text = escapeHtml(card.text || '');
+                const id = card.id;
+
+                html += `
+                    <div class="card" data-id="${id}">
+                        ${imgSrc ? `<img class="card-image" src="${imgSrc}" alt="${title}" loading="lazy">` 
+                                 : `<div class="card-image" style="background:#eef2f6; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:0.9rem;">无图片</div>`}
+                        <div class="card-body">
+                            <div class="card-title">${title}</div>
+                            <div class="card-text">${text}</div>
+                            <div class="card-footer">
+                                <button class="btn btn-danger delete-btn" data-id="${id}">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+
+            // 绑定删除事件（委托）
+            grid.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = Number(this.dataset.id);
+                    if (confirm('确定要删除这条内容吗？')) {
+                        deleteCard(id);
+                    }
+                });
+            });
+        }
+
+        // 简单的防 XSS 转义（用于文本内容）
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ---- 增删改操作 ----
+        function addCard(title, text, imageData) {
+            const cards = loadCards();
+            const newCard = {
+                id: Date.now(),          // 用时间戳作为唯一 id
+                title: title.trim() || '无标题',
+                text: text.trim() || '',
+                imageData: imageData || '', // base64 字符串
+            };
+            cards.push(newCard);
+            saveCards(cards);
+            renderCards();
+        }
+
+        function deleteCard(id) {
+            let cards = loadCards();
+            cards = cards.filter(card => card.id !== id);
+            saveCards(cards);
+            renderCards();
+        }
+
+        function clearAllCards() {
+            if (confirm('⚠️ 确定要清除所有内容吗？此操作不可恢复！')) {
+                saveCards([]);
+                renderCards();
+            }
+        }
+
+        // ---- 模态框控制 ----
+        const modalOverlay = document.getElementById('modalOverlay');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const cancelModalBtn = document.getElementById('cancelModalBtn');
+        const saveCardBtn = document.getElementById('saveCardBtn');
+
+        const titleInput = document.getElementById('titleInput');
+        const textInput = document.getElementById('textInput');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+
+        // 打开弹窗时重置表单
+        function openModal() {
+            titleInput.value = '';
+            textInput.value = '';
+            imageInput.value = '';
+            imagePreview.style.display = 'none';
+            imagePreview.src = '';
+            modalOverlay.classList.add('active');
+            // 让标题输入框自动获取焦点
+            setTimeout(() => titleInput.focus(), 100);
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+        }
+
+        // 点击外部关闭（点击遮罩）
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        openModalBtn.addEventListener('click', openModal);
+        cancelModalBtn.addEventListener('click', closeModal);
+
+        // 图片预览
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    imagePreview.src = ev.target.result;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none';
+                imagePreview.src = '';
+            }
+        });
+
+        // 保存卡片
+        saveCardBtn.addEventListener('click', function() {
+            const title = titleInput.value.trim();
+            const text = textInput.value.trim();
+            const file = imageInput.files[0];
+
+            if (!title && !text && !file) {
+                alert('请至少填写标题、文字或选择一张图片。');
+                return;
+            }
+
+            // 如果有图片，先读取再保存；否则直接保存
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const imageData = ev.target.result; // base64
+                    addCard(title, text, imageData);
+                    closeModal();
+                };
+                reader.onerror = function() {
+                    alert('读取图片失败，请重试。');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // 无图片，但可能有文字/标题
+                addCard(title, text, '');
+                closeModal();
+            }
+        });
+
+        // ---- 清空所有 ----
+        document.getElementById('clearAllBtn').addEventListener('click', clearAllCards);
+
+        // ---- 初始化 ----
+        renderCards();
+
+        // 按 ESC 键关闭弹窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+    })();
+</script>
+</body>
+</html>
